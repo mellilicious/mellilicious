@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Das große Bild</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday (study aid), calm and clear
+   IDEA a packet's journey across one network: every topic is a station on the route
+   PICTURE the network scene with a travelling packet; the active station lights up in its topic colour
+   COLOUR white ground, dark ink, the ten topic colours of the Lernstudio as working colours
+   TYPE Fredoka display + Nunito text, JetBrains Mono for addresses
+   LAYOUT laptop: scene left (2/3), step card right; phone: title, scene (scrolls sideways), card */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131722);--ink:light-dark(#1E2433,#E8ECF4);--mute:light-dark(#5B6477,#A2AABB);--line:light-dark(#DCE2EC,#30384D);--s2:light-dark(#F2F5FA,#1B2030);--dev:light-dark(#ffffff,#232A3D);
+--osi:light-dark(#6C4DF5,#A28CFF);--tcp:light-dark(#00979A,#3CCFD1);--eth:light-dark(#E2552F,#FF8D6E);--vlan:light-dark(#C98A00,#FFC94A);--stp:light-dark(#1E9E5A,#4FD48A);--ip:light-dark(#2F7BEA,#6EA8FF);--rt:light-dark(#D93A72,#FF79A6);--ospf:light-dark(#9C5B2E,#E3A673);--arp:light-dark(#A8329A,#EE82DE);--mc:light-dark(#5F7A0E,#B9D35A);--bad:light-dark(#D63B3B,#FF7B7B);
+--z2:light-dark(#FFF7E0,#2A2617);--z3:light-dark(#FBEEF2,#2C1C24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+h3{font-size:20px}
+p{margin:.5rem 0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);font-size:18px;max-width:62ch;margin-top:10px}
+.first{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:22px;margin-top:22px;align-items:stretch}
+.scene{background:var(--s2);border-radius:18px;padding:10px;overflow-x:auto}
+.scene svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{paint-order:stroke;stroke:var(--s2);stroke-width:4px;stroke-linejoin:round}
+svg text.in{stroke:none}
+.card{border:2px solid var(--c,var(--line));border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--c) 16%,transparent);align-self:flex-start}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.q{font-family:Fredoka,sans-serif;font-size:23px;line-height:1.2;font-weight:500}
+.meta{font-size:14px;color:var(--mute);font-weight:700}
+.frame{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:2px}
+.frame div{background:var(--s2);border-radius:8px;padding:5px 8px;font-size:13px;line-height:1.3}
+.frame b{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.frame .ch{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.nav{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:99px;padding:10px 18px;font-weight:800;background:var(--ink);color:var(--bg);min-height:44px}
+.btn.g{background:var(--s2);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.dot:focus-visible{outline:3px solid var(--ip);outline-offset:2px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.dot{width:14px;height:14px;border-radius:50%;border:0;background:var(--line);padding:0}
+.dot[aria-current=step]{background:var(--c)}
+.node .ring{fill:none;stroke:var(--c);stroke-width:5;opacity:0}
+.node.on .ring{opacity:1}
+.node.pulse .ring{opacity:1;animation:pl 1.2s ease-out infinite}
+@keyframes pl{from{stroke-width:9;opacity:.9}to{stroke-width:2;opacity:.15}}
+.edge.on{stroke:var(--c)!important;stroke-width:6!important}
+.dim{opacity:.35}
+@media (prefers-reduced-motion:reduce){.node.pulse .ring{animation:none}}
+.layers{display:grid;gap:6px;margin-top:16px}
+.lay{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center;background:var(--s2);border-radius:12px;padding:10px 14px}
+.lay .n{font-family:Fredoka,sans-serif;font-weight:600}
+.lay .t{font-size:14px;color:var(--mute);font-weight:700}
+.lay .tags{display:flex;flex-wrap:wrap;gap:6px}
+.lay .tags .chip{font-size:13px}
+.lay .d{font-size:13px;font-weight:800;color:var(--ink);margin-top:2px}
+.lay.glue{background:transparent;border:2px dashed var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.chain{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0}
+.chain li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:0 0 14px;position:relative}
+.chain li::before{content:"";position:absolute;left:16px;top:30px;bottom:0;width:2px;background:var(--line)}
+.chain li:last-child::before{display:none}
+.chain .k{width:34px;height:34px;border-radius:10px;background:var(--c);color:var(--bg);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700}
+.chain b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+.chain p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.mc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.mc div{border-top:5px solid var(--mc);background:var(--s2);border-radius:0 0 12px 12px;padding:12px 14px}
+.mc .k{font-family:Fredoka,sans-serif;font-weight:700;color:var(--mc);font-size:15px}
+.mc h3{font-size:17px;margin:2px 0 4px}
+.mc p{font-size:15px;margin:0}
+.five{counter-reset:f;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.five li{counter-increment:f;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;font-size:17px}
+.five li::before{content:counter(f);font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;color:var(--rt);line-height:1.1}
+.foot{color:var(--mute);font-size:14px}
+@media (max-width:1000px){.first{grid-template-columns:1fr}.two{grid-template-columns:1fr}.mc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.lay{grid-template-columns:minmax(0,1fr)}.frame{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.mc{grid-template-columns:1fr}.q{font-size:20px}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <h1>Das große Bild</h1>
+  <p class="lead">Alle Themen haben ein gemeinsames Ziel: ein Paket von A nach B zu bringen. Folge einem Paket durch das Netz. An jeder Station arbeitet ein anderes Thema.</p>
+
+  <div class="first">
+    <div class="scene" aria-label="Netzwerk mit Laptop A, Hub, drei Switches, vier Routern und Server B">
+      <svg id="sc" viewBox="0 0 1000 675" role="img" aria-label="Weg eines Pakets von Laptop A zu Server B"></svg>
+    </div>
+    <div class="card" id="card" aria-live="polite">
+      <span class="chip" id="chip"></span>
+      <div class="q" id="q"></div>
+      <div id="txt"></div>
+      <div class="meta" id="meta"></div>
+      <div><div class="meta" style="margin-bottom:4px">Header in diesem Moment</div><div class="frame" id="frame"></div></div>
+      <div class="nav">
+        <button class="btn g" id="prev">Zurück</button>
+        <button class="btn" id="next">Weiter</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Tipp: Mit den Pfeiltasten ← → kannst du durch die Schritte blättern. Auf dem Handy wandert das Bild mit dem Paket mit, du kannst es auch zur Seite wischen. Farbig hervorgehobene Header-Felder haben sich gerade geändert.</p>
+</div></div>
+
+<div class="band" style="background:var(--s2)"><div class="wrap two">
+  <div>
+    <h2>Wer braucht wen?</h2>
+    <p>Lies die Kette von oben nach unten. Jede Stufe nutzt die Arbeit der Stufe darüber und gibt sie an die nächste weiter.</p>
+    <ul class="chain" id="chain"></ul>
+  </div>
+  <div>
+    <h2>Die Schichten-Landkarte</h2>
+    <p>Jedes Thema hat seinen Platz im Schichtenmodell. Daran siehst du, welches Gerät sich um was kümmert.</p>
+    <div class="layers" id="layers"></div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Und bei Multicast?</h2>
+  <p style="max-width:70ch">Bei Multicast (z. B. IPTV) arbeiten dieselben Bausteine zusammen. Einige Schritte laufen aber anders, weil das Paket an eine Gruppe geht statt an einen einzelnen Host.</p>
+  <div class="mc">
+    <div><span class="k">1 · IGMP</span><h3>Anmelden</h3><p>Die TV-Box schickt einen <b>Membership Report</b> für 239.1.1.1. Der Router weiß jetzt: In diesem Netz gibt es ein Mitglied.</p></div>
+    <div><span class="k">2 · Routing</span><h3>Verteilbaum</h3><p>Die Router bauen einen Baum von der Quelle zu allen Netzen mit Mitgliedern. Kopiert wird erst dort, wo sich der Baum verzweigt.</p></div>
+    <div><span class="k">3 · Statt ARP</span><h3>MAC berechnen</h3><p>Kein ARP nötig: 239.1.1.1 wird direkt zu <span class="mono">01:00:5E:01:01:01</span> (Präfix + untere 23 Bit).</p></div>
+    <div><span class="k">4 · Switch</span><h3>Zustellen</h3><p>Der Switch flutet die Gruppen-MAC im VLAN. Mit <b>IGMP Snooping</b> schickt er sie nur an Ports mit Mitgliedern.</p></div>
+  </div>
+</div></div>
+
+<div class="band" style="background:var(--s2)"><div class="wrap two">
+  <div>
+    <h2>Das große Bild in fünf Sätzen</h2>
+    <p>Diese Sätze eignen sich als Einstieg für eine offene Prüfungsfrage.</p>
+  </div>
+  <ol class="five">
+    <li><span><b>Schichten</b> teilen die Arbeit auf: Jede Schicht kümmert sich um einen Header und vertraut der Schicht darunter.</span></li>
+    <li><span><b>Schicht 2</b> (Ethernet, Switch, VLAN, STP, CSMA/CD) bringt einen Frame <b>innerhalb eines Netzes</b> zum nächsten Gerät, mit MAC-Adressen.</span></li>
+    <li><span><b>Schicht 3</b> (IP, Routing, OSPF/RIP) bringt das Paket <b>über viele Netze</b> zum Ziel, mit IP-Adressen, die unterwegs gleich bleiben.</span></li>
+    <li><span><b>ARP</b> ist der Kleber dazwischen: Es übersetzt die IP des nächsten Hops in dessen MAC. Bei Multicast wird die MAC direkt berechnet.</span></li>
+    <li><span><b>ICMP</b> meldet Fehler zurück, und <b>IGMP</b> sagt dem Router, wer Multicast empfangen will.</span></li>
+  </ol>
+</div></div>
+
+<div class="band"><div class="wrap foot">Die Kapitelnummern beziehen sich auf dein Netzwerk-Lernskript (PDF) und das Lernstudio. Das Beispielnetz ist ausgedacht, die Adressen dienen nur der Erklärung.</div></div>
+
+<script>
+{
+const N={
+ A:{x:70,y:558,t:"dev",l:"Laptop A",s:"10.1.10.5 · VLAN 10",lp:"b"},
+ P:{x:70,y:327,t:"dev",l:"Drucker",s:"",lp:"t"},
+ H:{x:170,y:450,t:"hub",l:"Hub",lp:"b"},
+ S1:{x:300,y:450,t:"sw",l:"S1",lp:"b"},
+ S2:{x:440,y:450,t:"sw",l:"S2",s:"Root Bridge",lp:"b"},
+ S3:{x:370,y:225,t:"sw",l:"S3",lp:"t"},
+ V:{x:380,y:592,t:"dev",l:"PC",s:"VLAN 20",lp:"r"},
+ R1:{x:590,y:450,t:"rt",l:"R1",s:"Gateway 10.1.10.1",lp:"b"},
+ R2:{x:730,y:248,t:"rt",l:"R2",lp:"t"},
+ R3:{x:730,y:592,t:"rt",l:"R3",lp:"b"},
+ R4:{x:860,y:420,t:"rt",l:"R4",lp:"t"},
+ B:{x:950,y:420,t:"dev",l:"Server B",s:"10.2.0.80",lp:"b"}};
+const E=[["A","H"],["P","H"],["H","S1"],["S1","S2","Trunk 802.1Q"],["S1","S3",null,"blk"],["S2","S3"],["S1","V"],["S2","R1","Trunk"],["R1","R2","1"],["R1","R3","10"],["R2","R4","1"],["R3","R4","1"],["R4","B"]];
+const IPS="10.1.10.5",IPD="10.2.0.80";
+const S=[
+ {c:"osi",tn:"Schichtenmodell",k:"Kapitel 1",lay:"alle Schichten",at:"A",hl:["A"],q:"Wie wird aus einer Anfrage etwas, das über ein Kabel passt?",
+  t:"Der Browser auf Laptop A will eine Seite von Server B. Die Anfrage wandert im Stack nach unten: Aus Daten wird ein TCP-Segment, daraus ein IP-Paket, daraus ein Ethernet-Frame (<b>Encapsulation</b>). Jede folgende Station kümmert sich um genau einen dieser Header.",
+  f:{d:"–",s:"–",tag:"–",ttl:"–"}},
+ {c:"ip",tn:"IP-Adressierung",k:"Kapitel 6",lay:"Schicht 3",at:"A",hl:["A","B"],q:"Liegt das Ziel in meinem Netz?",
+  t:"A rechnet <span class='mono'>10.1.10.5 AND /24 = 10.1.10.0</span> und <span class='mono'>10.2.0.80 AND /24 = 10.2.0.0</span>. Die Netze sind verschieden, also <b>indirekte Zustellung</b>: Das Paket geht an das Default Gateway R1. Die Ziel-IP bleibt trotzdem B.",
+  f:{d:"?",s:"A",tag:"–",ttl:"64"}},
+ {c:"arp",tn:"ARP",k:"Kapitel 7",lay:"zwischen Schicht 2 und 3",at:"A",hl:["A","P","H","S1","S2","S3","R1"],pulse:1,q:"Welche MAC-Adresse hat mein Gateway?",
+  t:"Für den Frame braucht A eine MAC, kennt aber nur die IP 10.1.10.1. Also schickt A einen <b>ARP-Request als Broadcast</b>. Er erreicht alles in VLAN 10, aber nicht den PC in VLAN 20 und nichts hinter R1: Ein VLAN ist eine Broadcast-Domäne. R1 antwortet per Unicast.",
+  f:{d:"R1",s:"A",tag:"–",ttl:"64"}},
+ {c:"eth",tn:"Ethernet & CSMA/CD",k:"Kapitel 3",lay:"Schicht 1 und 2",at:"H",hl:["A","P","H"],path:[["A","H"]],q:"Darf ich jetzt senden?",
+  t:"A hängt an einem alten <b>Hub</b>: geteiltes Medium, Halbduplex, eine Kollisionsdomäne. Darum gilt <b>CSMA/CD</b>: lauschen, senden, mithören, bei einer Kollision Jam-Signal und Backoff. Ab dem Switch-Port (Vollduplex) gibt es keine Kollisionen mehr.",
+  f:{d:"R1",s:"A",tag:"–",ttl:"64"}},
+ {c:"vlan",tn:"Switch & VLAN",k:"Kapitel 3 und 4",lay:"Schicht 2",at:"S1",hl:["S1"],path:[["H","S1"]],q:"Durch welchen Port, in welches VLAN?",
+  t:"S1 lernt die Quell-MAC von A an seinem Port und kennt die MAC von R1 aus dem ARP-Verkehr. Der Weg führt über den <b>Trunk</b>. Deshalb setzt S1 den <b>802.1Q-Tag</b> mit VLAN-ID 10 ein und berechnet die FCS neu.",
+  f:{d:"R1",s:"A",tag:"10",ttl:"64"}},
+ {c:"stp",tn:"STP",k:"Kapitel 5",lay:"Schicht 2",at:"S2",hl:["S1","S2","S3"],path:[["S1","S2"]],q:"Warum dieser Weg, und warum keine Schleife?",
+  t:"S1, S2 und S3 bilden ein Dreieck, also eine Schleife. STP hat S2 zur <b>Root Bridge</b> gewählt (kleinste Bridge ID) und den Port von S1 Richtung S3 <b>blockiert</b> (✕). Der Frame nimmt den einzigen aktiven Weg. Fällt der Link S1–S2 aus, öffnet STP den blockierten Port.",
+  f:{d:"R1",s:"A",tag:"10",ttl:"64"}},
+ {c:"rt",tn:"Routing",k:"Kapitel 8",lay:"Schicht 3",at:"R1",hl:["R1"],path:[["S2","R1"]],q:"Wohin als Nächstes?",
+  t:"R1 nimmt den Frame an, weil die Ziel-MAC seine ist. Er entfernt Ethernet-Header und Tag und schaut nur noch auf die Ziel-IP. <b>Longest Prefix Match</b> in der Routingtabelle ergibt: 10.2.0.0/24 via R2. Die TTL sinkt auf 63, und R1 baut einen <b>neuen Frame</b>.",
+  f:{d:"R2",s:"R1",tag:"–",ttl:"63"}},
+ {c:"ospf",tn:"OSPF",k:"Kapitel 9",lay:"Schicht 3 (Routingprotokoll)",at:"R2",hl:["R1","R2","R4"],dim:["R3"],path:[["R1","R2"]],q:"Wer hat die Routingtabelle gefüllt?",
+  t:"Die Router haben sich per Hello gefunden und ihre LSDB abgeglichen. Dann hat jeder mit <b>Dijkstra</b> gerechnet: über R2 kostet der Weg 1 + 1 = <b>2</b>, über R3 10 + 1 = 11. Deshalb steht R2 als Next Hop in der Tabelle. RIP würde nur Hops zählen, und dann wären beide Wege gleich (2 Hops).",
+  f:{d:"R2",s:"R1",tag:"–",ttl:"63"}},
+ {c:"arp",tn:"ICMP",k:"Kapitel 7",lay:"Schicht 3",at:"R4",hl:["R2","R4","A"],path:[["R2","R4"]],q:"Und wenn etwas schiefgeht?",
+  t:"Jeder Router zieht die TTL um 1 ab. Würde sie 0, schickte der Router <b>ICMP Time Exceeded</b> an A zurück (so funktioniert traceroute). Kennt ein Router kein Netz für die Ziel-IP, kommt <b>Destination Unreachable</b>. Hier läuft alles glatt: TTL 62.",
+  f:{d:"R4",s:"R2",tag:"–",ttl:"62"}},
+ {c:"osi",tn:"Ziel erreicht",k:"Kapitel 1, 7 und 8",lay:"alle Schichten",at:"B",hl:["R4","B"],path:[["R4","B"]],q:"Angekommen, und dann?",
+  t:"R4 hängt direkt am Netz von B: <b>direkte Zustellung</b>. R4 holt per ARP die MAC von B und baut den letzten Frame. B packt von unten nach oben aus (<b>Decapsulation</b>), bis die Anfrage beim Webserver ist. Die Antwort nimmt denselben Weg zurück.",
+  f:{d:"B",s:"R4",tag:"–",ttl:"61"}}];
+
+const sc=document.getElementById("sc");
+const ns="http://www.w3.org/2000/svg";
+function el(t,a,txt){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function draw(){
+ sc.append(el("rect",{x:0,y:0,width:515,height:675,rx:14,fill:"var(--z2)"}),el("rect",{x:515,y:0,width:485,height:675,rx:14,fill:"var(--z3)"}));
+ sc.append(el("text",{x:18,y:30,"font-size":16,"font-weight":800,fill:"var(--ink)"},"Lokales Netz 10.1.10.0/24 · Schicht 2"));
+ sc.append(el("text",{x:533,y:30,"font-size":16,"font-weight":800,fill:"var(--ink)"},"Zwischen den Netzen · Schicht 3"));
+ sc.append(el("text",{x:533,y:50,"font-size":13,"font-weight":700,fill:"var(--mute)"},"OSPF Area 0 · Zahlen = Linkkosten"));
+ sc.append(el("ellipse",{cx:112,cy:444,rx:94,ry:170,fill:"none",stroke:"var(--eth)","stroke-width":2,"stroke-dasharray":"6 5"}));
+ sc.append(el("text",{x:112,y:640,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"var(--eth)"},"1 Kollisionsdomäne (Hub)"));
+ E.forEach(([a,b,lbl,kind])=>{const A=N[a],B=N[b];
+  const ln=el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:"var(--mute)","stroke-width":lbl&&lbl.startsWith("Trunk")?5:3,class:"edge","data-e":a+"-"+b});
+  if(kind==="blk")ln.setAttribute("stroke-dasharray","8 6");
+  sc.append(ln);
+  if(kind==="blk"){const x=A.x+(B.x-A.x)*.3,y=A.y+(B.y-A.y)*.3;sc.append(el("path",{d:`M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}`,stroke:"var(--bad)","stroke-width":4}));sc.append(el("text",{x:x-14,y:y+5,"text-anchor":"end","font-size":13,"font-weight":800,fill:"var(--bad)"},"blockiert"))}
+  if(lbl){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+   if(lbl.startsWith("Trunk"))sc.append(el("text",{x:mx,y:lbl==="Trunk"?my-12:my+32,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"var(--vlan)"},lbl));
+   else{sc.append(el("rect",{x:mx-13,y:my-12,width:26,height:24,rx:7,fill:"var(--bg)",stroke:"var(--ospf)","stroke-width":2}));sc.append(el("text",{x:mx,y:my+5,"text-anchor":"middle","font-size":14,"font-weight":800,fill:"var(--ink)"},lbl))}}});
+ for(const id in N){const n=N[id];const g=el("g",{class:"node","data-n":id});
+  if(n.t==="rt"){g.append(el("circle",{class:"ring",cx:n.x,cy:n.y,r:31}),el("circle",{cx:n.x,cy:n.y,r:23,fill:"var(--rt)"}),el("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,"font-weight":800,fill:"#fff",class:"in"},n.l))}
+  else if(n.t==="sw"||n.t==="hub"){const c=n.t==="hub"?"var(--eth)":"var(--stp)";g.append(el("rect",{class:"ring",x:n.x-42,y:n.y-25,width:84,height:50,rx:12}),el("rect",{x:n.x-34,y:n.y-17,width:68,height:34,rx:8,fill:c}),el("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":15,"font-weight":800,fill:"#fff",class:"in"},n.l))}
+  else{g.append(el("rect",{class:"ring",x:n.x-35,y:n.y-25,width:70,height:50,rx:12}),el("rect",{x:n.x-27,y:n.y-17,width:54,height:34,rx:6,fill:"var(--dev)",stroke:"var(--ink)","stroke-width":2}),el("rect",{x:n.x-19,y:n.y-10,width:38,height:14,rx:2,fill:id==="V"?"var(--eth)":"var(--ip)",opacity:.7}))}
+  const lab=n.t==="dev"?n.l:(n.s||"");const sub=n.t==="dev"?n.s:"";
+  let lx=n.x,ly=n.y+(n.t==="rt"?48:42),an="middle";
+  if(n.lp==="t")ly=n.y-(n.t==="rt"?36:30)-(sub?16:0);
+  if(n.lp==="r"){lx=n.x+38;ly=n.y-2;an="start"}
+  if(lab)g.append(el("text",{x:lx,y:ly,"text-anchor":an,"font-size":14,"font-weight":800,fill:"var(--ink)"},lab));
+  if(sub)g.append(el("text",{x:lx,y:ly+17,"text-anchor":an,"font-size":13,"font-weight":700,fill:"var(--mute)"},sub));
+  sc.append(g)}
+ const tok=el("g",{id:"tok"});tok.append(el("rect",{x:-15,y:-11,width:30,height:22,rx:5,fill:"var(--ink)"}),el("path",{d:"M-12 -8L0 2L12 -8",fill:"none",stroke:"var(--bg)","stroke-width":2.5}));sc.append(tok);
+}
+draw();
+const tok=document.getElementById("tok");
+let cur=0,pos={x:N.A.x,y:N.A.y-40},anim=null;
+function place(p){tok.setAttribute("transform",`translate(${p.x} ${p.y})`)}
+function moveTo(id,via){const tgt={x:N[id].x,y:N[id].y-40};const pts=[pos,...(via||[]),tgt];
+ if(anim)cancelAnimationFrame(anim);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){pos=tgt;place(pos);return}
+ const t0=performance.now(),dur=650*Math.max(1,pts.length-1);
+ const step=now=>{let u=Math.max(0,Math.min(1,(now-t0)/dur));const seg=u*(pts.length-1),i=Math.min(pts.length-2,Math.floor(seg)),f=seg-i;const a=pts[i],b=pts[i+1];const e=f<.5?2*f*f:1-(-2*f+2)**2/2;
+  pos={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};place(pos);if(u<1)anim=requestAnimationFrame(step);else pos=tgt};
+ anim=requestAnimationFrame(step)}
+const FL=[["Ziel-MAC","d"],["Quell-MAC","s"],["VLAN-Tag","tag"],["Quell-IP","sip"],["Ziel-IP","dip"],["TTL","ttl"]];
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur],p=S[cur-1];
+ const card=document.getElementById("card");card.style.setProperty("--c",`var(--${s.c})`);
+ document.getElementById("chip").textContent=`${cur+1}/${S.length} · ${s.tn}`;
+ document.getElementById("q").textContent=s.q;
+ document.getElementById("txt").innerHTML=s.t;
+ document.getElementById("meta").textContent=`${s.lay} · ${s.k}`;
+ const f={...s.f,sip:cur?IPS:"–",dip:cur?IPD:"–"},pf=p?{...p.f,sip:cur-1?IPS:"–",dip:cur-1?IPD:"–"}:f;
+ document.getElementById("frame").innerHTML=FL.map(([l,k])=>`<div class="${pf[k]!==f[k]?"ch":""}"><b>${l}</b><span class="mono">${f[k]}</span></div>`).join("");
+ sc.querySelectorAll(".node").forEach(g=>{const id=g.dataset.n;g.classList.toggle("on",s.hl.includes(id)&&!s.pulse);g.classList.toggle("pulse",!!s.pulse&&s.hl.includes(id));g.classList.toggle("dim",!!(s.dim&&s.dim.includes(id)));g.style.setProperty("--c",`var(--${s.c})`)});
+ sc.querySelectorAll(".edge").forEach(e=>{e.classList.remove("on");e.style.removeProperty("--c")});
+ (s.path||[]).forEach(([a,b])=>{const e=sc.querySelector(`[data-e="${a}-${b}"]`);if(e){e.classList.add("on");e.style.setProperty("--c",`var(--${s.c})`)}});
+ if(cur===7){["R2-R4"].forEach(k=>{const e=sc.querySelector(`[data-e="${k}"]`);e.classList.add("on");e.style.setProperty("--c","var(--ospf)")})}
+ moveTo(s.at);
+ const box=sc.parentElement;if(box.scrollWidth>box.clientWidth){const k=sc.clientWidth/1000;box.scrollTo({left:N[s.at].x*k-box.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+ document.getElementById("prev").disabled=cur===0;
+ const nx=document.getElementById("next");nx.textContent=cur===S.length-1?"Von vorn":"Weiter";
+ document.querySelectorAll(".dot").forEach((d,k)=>{d.setAttribute("aria-current",k===cur?"step":"false");d.style.setProperty("--c",`var(--${s.c})`)});}
+document.getElementById("dots").innerHTML=S.map((s,k)=>`<button class="dot" aria-label="Schritt ${k+1}: ${s.tn}"></button>`).join("");
+document.querySelectorAll(".dot").forEach((d,k)=>d.onclick=()=>go(k));
+document.getElementById("prev").onclick=()=>go(cur-1);
+document.getElementById("next").onclick=()=>go(cur===S.length-1?0:cur+1);
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+place(pos);go(0);
+
+const CH=[["ospf","OSPF / RIP","füllen die Routingtabelle: Router tauschen Infos aus und berechnen die besten Wege (Dijkstra bzw. Hop Count)."],
+ ["rt","Routing","Der Router wählt per Longest Prefix Match den Next Hop für die Ziel-IP. Dafür braucht es IP-Adressen und Masken."],
+ ["ip","IP-Adressierung","sagt, in welchem Netz ein Host liegt (AND mit der Maske), und damit: direkt zustellen oder ans Gateway?"],
+ ["arp","ARP","übersetzt die IP des nächsten Hops in seine MAC-Adresse. Ohne MAC kein Frame."],
+ ["eth","Ethernet","baut den Frame: Ziel-MAC, Quell-MAC, Type, Daten, FCS. Gilt nur bis zum nächsten Gerät."],
+ ["vlan","Switch & VLAN","leiten den Frame im LAN weiter. VLANs trennen Broadcast-Domänen, ein Trunk trägt mehrere VLANs mit Tag."],
+ ["stp","STP","sorgt dafür, dass es zwischen den Switches genau einen aktiven Weg gibt, ohne Schleife."],
+ ["eth","CSMA/CD","regelt nur auf geteiltem Medium (Hub, Halbduplex), wer gerade senden darf."],
+ ["arp","ICMP","läuft nebenher und meldet Probleme an den Absender: TTL abgelaufen, Ziel unerreichbar."]];
+document.getElementById("chain").innerHTML=CH.map(([c,t,d],i)=>`<li style="--c:var(--${c})"><span class="k">${i+1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join("");
+
+const chip=(c,t)=>`<span class="chip" style="--c:var(--${c})">${t}</span>`;
+const L=[["7 · 6 · 5","Application","Application",[["osi","Browser, Webserver"]],"Host"],
+ ["4","Transport","Transport",[["tcp","TCP, UDP"],["mc","Multicast über UDP"]],"Host"],
+ ["3","Network","Internet",[["ip","IP-Adressierung"],["rt","Routing & RIP"],["ospf","OSPF"],["arp","ICMP"],["mc","Multicast & IGMP"]],"Router"],
+ ["2 ↔ 3","Bindeglied","",[["arp","ARP"],["mc","Multicast-MAC"]],"",1],
+ ["2","Data Link","Network Interface",[["eth","Ethernet, MAC"],["vlan","VLAN"],["stp","STP"],["eth","CSMA/CD"]],"Switch, Bridge"],
+ ["1","Physical","Network Interface",[["tcp","Kabel, Signale"],["eth","Kollisionen"]],"Hub, Repeater"]];
+document.getElementById("layers").innerHTML=L.map(([n,o,t,tags,d,glue])=>`<div class="lay${glue?" glue":""}"><div><div class="n">${n} ${o}</div><div class="t">${t?"TCP/IP: "+t:"ARP, Multicast-Mapping"}</div>${d?`<div class="d">Gerät: ${d}</div>`:""}</div><div class="tags">${tags.map(([c,x])=>chip(c,x)).join("")}</div></div>`).join("");
+}
+</script>
+
+</body>
+</html>
