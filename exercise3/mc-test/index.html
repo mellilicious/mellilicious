@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC-Übungstest Exercise 3</title>
+<meta name="claude:search" content="Interaktiver Multiple-Choice-Übungstest zu Betriebssystemen: File Descriptors, cron, virtueller Speicher, Page Faults, Swap, OOM-Killer und Paging. Man wählt pro Frage eine Antwort, sieht sofort richtig oder falsch mit Erklärung und sammelt Punkte nach Moodle-Regel (+1 / −0,5). Ähnlich einem Moodle-Quiz oder Prüfungsbogen mit Themenfilter.">
+<style>
+/*
+VOICE: freundlich, klar, prüfungsnah – wie ein gut gemachter Moodle-Test
+IDEA: ein Prüfungsbogen mit Themen-Reitern, der sofort korrigiert
+PICTURE: die Fragekarten selbst, oben eine große Punkteanzeige mit Fortschrittsbalken
+COLOUR and TYPE: weiß/dunkel, Themenfarben blau, orange, lila, grün, grau; Inter
+LAYOUT: Kopf mit Punktestand, Filterleiste, eine Spalte Fragekarten
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#10131a);--card:light-dark(#ffffff,#1a1f2b);--ink:light-dark(#1f2937,#e5e7eb);--mut:light-dark(#6b7280,#9ca3af);--line:light-dark(#e5e7eb,#2c3342);--ok:light-dark(#047857,#34d399);--okb:light-dark(#ecfdf5,#0f2a22);--bad:light-dark(#b91c1c,#f87171);--badb:light-dark(#fef2f2,#2c1416);--acc:#4f46e5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;padding:clamp(22px,4vw,40px) max(4vw,14px) 26px}
+header .in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92;max-width:52ch}
+.score{background:rgba(255,255,255,.16);border-radius:16px;padding:12px 18px;text-align:right;min-width:170px}
+.score .big{font-size:38px;font-weight:800;line-height:1}
+.score .sm{font-size:13px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.rule{max-width:880px;margin:14px auto 0;font-size:13.5px;opacity:.95}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--c,#4f46e5);border-color:var(--c,#4f46e5);color:#fff}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.sp{flex:1}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;min-height:40px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.pri{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.q{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:16px 18px;margin:14px 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px}
+.meta{font-size:13px;color:var(--mut)}
+.meta b{display:block;font-size:12px;font-weight:600}
+.meta .n{font-size:24px;font-weight:800;color:var(--ink);line-height:1.1}
+.meta .st{margin-top:6px;font-weight:700}
+.meta .st.ok{color:var(--ok)}.meta .st.bad{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--c);margin-bottom:4px}
+.qt{font-weight:600;margin:0 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:10px;padding:9px 10px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.opt:hover:not([disabled]){background:light-dark(#f3f4f6,#232a38)}
+.opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-top:3px}
+.opt.sel .dot{border:6px solid #4f46e5}
+.opt.right{background:var(--okb);border-color:var(--ok)}
+.opt.wrong{background:var(--badb);border-color:var(--bad)}
+.opt.right::after{content:"✓ richtig";margin-left:auto;font-weight:700;color:var(--ok);font-size:13px;white-space:nowrap;padding-left:8px}
+.opt.wrong::after{content:"✗ falsch";margin-left:auto;font-weight:700;color:var(--bad);font-size:13px;white-space:nowrap;padding-left:8px}
+.opt[disabled]{cursor:default}
+.why{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#fefce8,#2a2612);border:1px solid light-dark(#fde047,#6b5a12);font-size:14.5px;display:none}
+.why.on{display:block}
+.skip{margin-top:8px;font-size:13px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-family:inherit;padding:6px 0}
+.done{background:var(--card);border:2px solid #4f46e5;border-radius:16px;padding:18px 20px;margin:20px 0;display:none}
+.done.on{display:block}
+.done h2{margin:0 0 6px;font-size:22px}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+@media(max-width:600px){header .in{grid-template-columns:1fr}.score{text-align:left}.q{grid-template-columns:1fr;gap:6px}.meta{display:flex;gap:12px;align-items:baseline}.meta b{display:inline}.meta .st{margin:0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div>
+      <h1>MC-Übungstest Exercise 3</h1>
+      <p>56 Fragen zu File Descriptors, cron, virtuellem Speicher, Swap und Paging – im Stil eurer Moodle-Tests.</p>
+    </div>
+    <div class="score" aria-live="polite">
+      <div class="big" id="pts">0</div>
+      <div class="sm" id="sub">von 0 Punkten · 0 beantwortet</div>
+      <div class="bar"><i id="fill"></i></div>
+    </div>
+  </div>
+  <div class="rule"><b>Moodle-Regel:</b> richtig +1, falsch −0,5, nicht beantwortet 0. Raten lohnt sich erst, wenn du mindestens zwei Antworten sicher ausschließen kannst.</div>
+</header>
+<div class="wrap">
+  <div class="tools" id="tools"></div>
+  <div id="list"></div>
+  <div class="done" id="done"></div>
+</div>
+<script>
+{
+const T={
+ basics:{n:"Linux-Basics",c:"#475569"},
+ fd:{n:"File Descriptors",c:"#2563eb"},
+ cron:{n:"cron & Shell",c:"#ea580c"},
+ vm:{n:"Virtueller Speicher",c:"#7c3aed"},
+ swap:{n:"Swap & Paging",c:"#059669"}
+};
+// [topic, question, [options], index of correct, explanation]
+const Q=[
+["basics","Wie überprüft man, in welchem Verzeichnis man sich aktuell befindet?",["ls","cd","whoami","pwd"],3,"pwd = print working directory. ls listet den Inhalt, cd wechselt das Verzeichnis, whoami zeigt den Benutzernamen."],
+["basics","Welcher Befehl beendet den Prozess 1234 mit dem Signal SIGKILL?",["stop -9 1234","kill -9 1234","end -9 1234","term -9 1234"],1,"kill sendet ein Signal an einen Prozess; -9 ist SIGKILL. stop, end und term gibt es als Befehle nicht."],
+["basics","Welche zwei Befehle zeigen die laufenden Prozesse an?",["ls -p und proc all","grep pid und find","ps aux und top","nano pid und kill"],2,"ps aux zeigt eine Momentaufnahme aller Prozesse, top (oder htop) zeigt sie live."],
+["basics","Welcher Befehl findet die PID eines laufenden Programms anhand seines Namens?",["pgrep -af name","pwd name","cat name","chmod name"],0,"pgrep sucht Prozesse nach Namen; -a zeigt die ganze Befehlszeile, -f sucht in der ganzen Befehlszeile. So haben wir die PID von file_handles.py gefunden."],
+["basics","Welches Signal sendet Strg + C an das Programm im Terminal?",["SIGKILL","SIGINT","SIGSTOP","SIGHUP"],1,"Strg + C sendet SIGINT (Interrupt). Python wirft dann KeyboardInterrupt. Der Exit-Code ist 130 (128 + 2)."],
+["basics","Was ist ein Typ-2-Hypervisor wie VirtualBox?",["Ein Hypervisor, der direkt auf der Hardware ohne Betriebssystem läuft","Ein Hypervisor, der als Programm auf einem Host-Betriebssystem läuft","Ein Programm, das nur Container startet","Ein Emulator, der jede CPU-Architektur nachbildet"],1,"Typ 1 (z. B. ESXi, Hyper-V) läuft direkt auf der Hardware, Typ 2 (VirtualBox, VMware Workstation) auf einem Host-OS."],
+["basics","Warum muss auf einem ARM-Laptop ein ARM64-Ubuntu in VirtualBox installiert werden?",["Weil ARM64 schneller ist","Weil ein Hypervisor virtualisiert und nicht emuliert – die Gast-Architektur muss zur CPU passen","Weil Ubuntu nur für ARM existiert","Weil Windows Home kein AMD64 erlaubt"],1,"Virtualisierung führt den Gast-Code direkt auf der echten CPU aus. Deshalb muss die Architektur übereinstimmen."],
+
+["fd","Was ist ein File Descriptor?",["Der vollständige Pfad einer Datei","Die Inode-Nummer der Datei auf der Platte","Eine kleine ganze Zahl, die der Kernel bei open() zurückgibt und die eine offene Datei des Prozesses bezeichnet","Ein Zeiger auf den RAM-Bereich, in dem die Datei liegt"],2,"Der FD ist ein Index in die FD-Tabelle des Prozesses. read, write und close arbeiten nur noch mit dieser Nummer."],
+["fd","Wofür stehen die File Descriptors 0, 1 und 2?",["stdin, stdout, stderr","read, write, append","Kernel, Benutzer, Gruppe","die ersten drei geöffneten Dateien"],0,"Jeder Prozess startet mit 0 = Standardeingabe, 1 = Standardausgabe, 2 = Standardfehlerausgabe."],
+["fd","Ein Programm öffnet seine erste Datei. Welchen FD bekommt sie normalerweise?",["0","1","3","eine zufällige Nummer"],2,"Linux vergibt immer die kleinste freie Nummer. 0–2 sind belegt, also 3. Nach close ist die 3 wieder frei."],
+["fd","Was passiert, wenn man eine vorhandene Datei in Python mit open(datei, \"w\") öffnet?",["Neue Daten werden am Ende angehängt","Der Inhalt wird sofort gelöscht (O_TRUNC) und von vorne geschrieben","Es gibt einen Fehler, weil die Datei existiert","Die Datei wird nur zum Lesen geöffnet"],1,"Modus w setzt O_TRUNC: Die Datei wird beim Öffnen auf 0 Bytes gekürzt. Deshalb hatte file1.txt nach jedem Lauf 26 Zeilen."],
+["fd","Welches Flag sorgt dafür, dass jeder Schreibvorgang am Dateiende landet?",["O_TRUNC","O_CREAT","O_APPEND","O_RDONLY"],2,"O_APPEND (Modus a): Vor jedem write springt der Kernel ans Ende. file2.txt wuchs so von 26 auf 52 auf 78 Zeilen."],
+["fd","Warum sieht man O_TRUNC nicht in /proc/PID/fdinfo?",["Weil Python es nicht setzt","Weil es nur einmal beim open() wirkt und danach nicht gespeichert wird","Weil fdinfo nur Lese-Flags zeigt","Weil es geheim ist"],1,"O_TRUNC und O_CREAT wirken nur im Moment des Öffnens. O_APPEND bleibt gespeichert, weil es bei jedem write gebraucht wird."],
+["fd","Wo findet man Informationen zu den offenen Dateien des Prozesses mit PID 1234?",["/etc/1234/files","/proc/1234/fd und /proc/1234/fdinfo","/dev/fd/1234","/var/log/1234"],1,"/proc/PID/fd enthält einen Symlink pro FD, /proc/PID/fdinfo/N die Details (pos, flags, mnt_id, ino)."],
+["fd","Was gibt der Wert pos in /proc/PID/fdinfo/3 an?",["Die Position des Prozesses in der Warteschlange","Den aktuellen Byte-Offset in der Datei","Die Anzahl der offenen Dateien","Den Speicherort der Datei auf der Festplatte"],1,"pos ist die Stelle, an der als Nächstes gelesen oder geschrieben wird (bei uns z. B. 655 Bytes)."],
+["fd","Was ist /proc?",["Ein Ordner mit installierten Programmen","Ein virtuelles Dateisystem, dessen Inhalte der Kernel beim Lesen erzeugt","Eine Partition für Logdateien","Das Verzeichnis für temporäre Dateien"],1,"Auf der Platte liegt von /proc nichts. Der Kernel stellt dort Informationen über Prozesse und das System bereit."],
+["fd","Eine neue Datei erhält die Rechte -rw-rw-r-- (664). Welche umask war aktiv?",["022","002","664","777"],1,"Python erstellt Dateien mit 666. Die umask 002 entfernt das Schreibrecht für „andere“: 666 − 002 = 664."],
+["fd","Wozu dient f.flush() in Python?",["Es schließt die Datei","Es leert die Datei","Es übergibt den Inhalt aus Pythons Puffer an den Kernel","Es löscht die Datei"],2,"Ohne flush sammelt Python die Daten im eigenen Puffer. Erst nach flush sehen andere Prozesse (cat, wc) die Zeilen."],
+["fd","Was zeigt ein Eintrag l-wx------ in /proc/PID/fd/?",["Einen Symlink auf einen FD, der zum Schreiben geöffnet ist","Eine Datei, die alle Benutzer beschreiben dürfen","Ein ausführbares Programm","Ein Verzeichnis"],0,"l = symbolischer Link; w = der FD ist schreibend geöffnet. Es sind nicht die Rechte der Datei selbst."],
+["fd","Was gewährleistet das with-Statement beim Öffnen einer Datei in Python?",["Die Datei wird schneller gelesen","Die Datei wird automatisch geschlossen, auch bei einem Fehler","Die Datei wird verschlüsselt","Die Datei wird im RAM gehalten"],1,"Beim Verlassen des with-Blocks wird close() aufgerufen – auch bei einer Exception oder Strg + C."],
+
+["cron","Was bedeutet der crontab-Eintrag */10 * * * * befehl?",["Jeden 10. Tag im Monat","Täglich um 10 Uhr","Alle 10 Minuten","10-mal pro Minute"],2,"Die Felder sind Minute, Stunde, Tag, Monat, Wochentag. */10 im Minutenfeld = jede durch 10 teilbare Minute."],
+["cron","Mit welchem Befehl bearbeitet man die eigene crontab?",["crontab -e","cron --edit","systemctl edit cron","nano /cron"],0,"crontab -e öffnet die crontab im Editor, crontab -l zeigt sie an. Vorsicht: crontab -r löscht sie!"],
+["cron","Warum verwendet man in Cronjobs absolute Pfade?",["Absolute Pfade laufen schneller","cron startet mit minimaler Umgebung (kurzer PATH, Home als Arbeitsverzeichnis)","Relative Pfade sind unter Linux verboten","cron läuft nur als root"],1,"Unter cron fehlen viele Umgebungsvariablen. Deshalb /usr/bin/python3 und der volle Pfad zum Script und zum Log."],
+["cron","Was bewirkt 2>&1 am Ende eines Befehls?",["Der Befehl wird zweimal ausgeführt","stdout wird in eine Datei namens 1 geschrieben","stderr wird dorthin umgeleitet, wohin stdout zeigt","stdin wird aus stdout gelesen"],2,"FD 2 (stderr) bekommt dasselbe Ziel wie FD 1 (stdout). So landen auch Fehlermeldungen im Log."],
+["cron","Was ist der Unterschied zwischen > und >> in der Shell?",["> hängt an, >> überschreibt","> überschreibt die Datei, >> hängt an","Es gibt keinen Unterschied",">> leitet Fehler um"],1,"> entspricht Modus w (O_TRUNC), >> entspricht Modus a (O_APPEND). Für Logs nimmt man >>."],
+["cron","Wie prüft man, ob cron einen Job gestartet hat?",["crontab -r","journalctl -u cron","ls /cron","free -h"],1,"journalctl -u cron zeigt das Log des cron-Dienstes mit jedem Start (bei uns 14:50:02 und 15:00:01)."],
+["cron","Wozu dient die Option -u bei python3 -u script.py?",["Das Script läuft als anderer Benutzer","Die Ausgabe wird nicht gepuffert","Das Script wird aktualisiert","Unicode wird abgeschaltet"],1,"-u = unbuffered. Die Ausgabe landet sofort im Log und nicht erst, wenn Pythons Puffer voll ist."],
+
+["vm","Was ist ein virtueller Adressraum?",["Der Speicher auf der Festplatte","Ein eigener Adressbereich pro Prozess, den die MMU in physische Adressen übersetzt","Der RAM der virtuellen Maschine","Ein Bereich im Cache der CPU"],1,"Jeder Prozess sieht seinen eigenen Speicher. Das schützt Prozesse voreinander und vereinfacht die Programmierung."],
+["vm","Welche Hardwarekomponente übersetzt virtuelle in physische Adressen?",["ALU","GPU","MMU","DMA-Controller"],2,"Die Memory Management Unit nutzt dafür die Seitentabelle des Prozesses."],
+["vm","Wie groß ist eine Speicherseite (Page) typischerweise unter Linux?",["64 Bytes","512 Bytes","4096 Bytes","1 MiB"],2,"4 KiB = 4096 Bytes. Gemessen mit getconf PAGESIZE, bestätigt durch KernelPageSize in smaps."],
+["vm","Mit welchem Befehl lässt sich die Seitengröße anzeigen?",["getconf PAGESIZE","free -p","pagesize --show","ls -page"],0,"getconf PAGESIZE gibt 4096 aus."],
+["vm","Was zeigt /proc/PID/maps?",["Die Netzwerkverbindungen des Prozesses","Die Speicherbereiche des virtuellen Adressraums mit Rechten und Pfad","Eine Karte des Dateisystems","Die Kindprozesse"],1,"Jede Zeile: Adressbereich, Rechte, Offset, Gerät, Inode, Pfad (z. B. [heap], [stack], libc.so.6)."],
+["vm","Was bedeuten die Rechte r-xp in einer maps-Zeile?",["lesen, schreiben, privat","lesbar, ausführbar, privat (Copy-on-Write) – typisch für Programmcode","nur ausführbar und geteilt","gesperrt"],1,"r = read, x = execute, das - bedeutet nicht schreibbar, p = privat. So sieht ein Code-Bereich aus."],
+["vm","Was ist der Unterschied zwischen Rss und Pss in smaps?",["Rss zählt Swap, Pss zählt RAM","Pss teilt geteilte Seiten durch die Anzahl der Prozesse, die sie nutzen","Pss zählt nur den Stack","Es gibt keinen Unterschied"],1,"Beispiel libc: Rss 1252 kB, aber Pss nur 41 kB, weil rund 30 Prozesse den Code teilen."],
+["vm","Was versteht man unter Demand Paging?",["Alle Seiten werden beim Programmstart geladen","Seiten werden erst beim ersten Zugriff in den RAM geladen","Der Benutzer muss Speicher manuell anfordern","Swap wird nur auf Anfrage aktiviert"],1,"Deshalb entstehen Page Faults vor allem beim Start eines Programms."],
+["vm","Was ist ein Major Page Fault?",["Die Seite ist schon im RAM, nur der Tabelleneintrag fehlt","Die Seite muss von der Festplatte oder aus dem Swap gelesen werden","Das Programm ist abgestürzt","Ein Zugriff auf eine verbotene Adresse"],1,"Major Faults sind teuer (Millisekunden). Ein Zugriff auf eine verbotene Adresse wäre ein Segmentation Fault."],
+["vm","Was ist ein Minor Page Fault?",["Die Seite liegt schon im RAM (z. B. Page Cache) oder wird neu angelegt – nur der Tabelleneintrag fehlt","Die Seite muss aus dem Swap gelesen werden","Ein kleiner Absturz","Ein Fehler beim Schreiben"],0,"Minor Faults kosten nur Mikrosekunden, weil keine Platte beteiligt ist."],
+["vm","Mit welchem Befehl sieht man die Page Faults eines bestimmten Prozesses?",["ps -o min_flt,maj_flt -p PID","kill -faults PID","free -f PID","getconf FAULTS"],0,"Systemweit stehen die Zähler pgfault und pgmajfault in /proc/vmstat."],
+["vm","Warum vergleicht man bei /proc/vmstat Differenzen statt absoluter Werte?",["Weil die Zähler seit dem Boot kumulativ laufen","Weil die Werte zufällig sind","Weil die Zahlen in Hex sind","Weil sie jede Sekunde zurückgesetzt werden"],0,"Nur die Differenz über ein gleich langes Intervall zeigt die aktuelle Aktivität."],
+["vm","Wozu dient ASLR?",["Zur Beschleunigung von Programmen","Zur Sicherheit: Bibliotheken, Heap und Stack liegen bei jedem Start an anderen Adressen","Zum Komprimieren des Speichers","Zum Verwalten von Swap"],1,"Address Space Layout Randomization erschwert Angriffe, die feste Adressen voraussetzen."],
+
+["swap","Was ist Swap?",["Ein besonders schneller RAM-Cache","Ein Bereich auf der Festplatte, in den der Kernel Speicherseiten aus dem RAM auslagert","Der Austausch zweier Prozesse auf der CPU","Speicher der Grafikkarte"],1,"Swap erweitert den nutzbaren Speicher, ist aber viel langsamer als RAM."],
+["swap","Mit welchem Befehl schaltet man allen Swap ab?",["swap stop","sudo swapoff -a","free -s 0","kill swap"],1,"swapoff -a schaltet alle Swap-Bereiche ab, swapon -a schaltet sie laut /etc/fstab wieder an."],
+["swap","Warum war der Swap nach einem Neustart wieder aktiv, obwohl swapoff -a ausgeführt wurde?",["Weil cron ihn wieder einschaltet","Weil /etc/fstab ihn beim Booten aktiviert","Weil Swap nicht abgeschaltet werden kann","Weil das BIOS ihn aktiviert"],1,"swapoff wirkt nur bis zum Neustart. Der Eintrag /swap.img none swap sw 0 0 in /etc/fstab aktiviert ihn beim Boot."],
+["swap","Welcher Befehl zeigt die RAM- und Swap-Belegung in lesbarer Form?",["df -h","free -h","du -h","ls -h"],1,"free -h zeigt total, used, free und available für RAM und Swap. df -h zeigt den Festplattenplatz."],
+["swap","Was macht der OOM-Killer?",["Er löscht Dateien, um Platz zu schaffen","Er beendet bei Speichermangel einen Prozess mit SIGKILL","Er startet das System neu","Er komprimiert den RAM"],1,"OOM = Out Of Memory. Er wählt meist den Prozess mit dem höchsten Speicherverbrauch (oom_score). Nachweis mit dmesg."],
+["swap","Ein Programm endet mit Exit-Code 137. Was bedeutet das?",["Erfolgreich beendet","Durch SIGKILL beendet (128 + 9)","Syntaxfehler im Script","Datei nicht gefunden"],1,"137 = 128 + 9. In unserem Test 3 mit 2 GiB Swap war es der OOM-Killer."],
+["swap","Warum endete ram.py 4 sofort mit MemoryError statt nach einer Weile mit Killed?",["Weil Python keine 4 GiB kennt","Weil der Kernel die Anforderung schon beim Reservieren ablehnte (Overcommit-Prüfung)","Weil der OOM-Killer schneller war","Weil der Swap zu groß war"],1,"Die Anforderung war größer als RAM + Swap. Der Kernel verweigerte sie sofort, Python meldete MemoryError (Exit 1)."],
+["swap","Was ist Overcommit?",["Der Kernel erlaubt, mehr Speicher zu reservieren, als gerade frei ist","Der Kernel verdoppelt den RAM","Ein Prozess nutzt mehrere CPUs","Der Swap wird automatisch vergrößert"],0,"Programme nutzen oft nicht alles, was sie reservieren. Im Modus 0 (heuristisch) werden nur offensichtlich zu große Anforderungen abgelehnt."],
+["swap","Was versteht man unter Thrashing?",["Einen Festplattendefekt","Das System lagert ständig ein und aus und kommt kaum noch zum Rechnen","Das Überhitzen der CPU","Das Löschen des Swap-Bereichs"],1,"Erkennbar an gleichzeitig hohem si und so in vmstat und hoher Kernel-CPU (sy)."],
+["swap","Welche Spalten von vmstat zeigen das Ein- und Auslagern in den Swap?",["us und sy","r und b","si und so","in und cs"],2,"si = swap-in (Swap → RAM), so = swap-out (RAM → Swap), jeweils in KiB pro Sekunde."],
+["swap","Warum ignoriert man die erste Zeile von vmstat 1?",["Sie ist immer leer","Sie zeigt Durchschnittswerte seit dem Boot","Sie zeigt die Werte in Bytes statt KiB","Sie gehört zu einem anderen Prozess"],1,"Erst ab der zweiten Zeile zeigt vmstat echte Werte pro Sekunde."],
+["swap","Was ist Paging?",["Das Drucken von Seiten","Speicherverwaltung, bei der Speicher in Seiten fester Größe aufgeteilt wird, die einzeln in den Swap ausgelagert werden können","Das Blättern im Terminal mit less","Das Aufteilen der Festplatte in Partitionen"],1,"Virtuelle Seiten werden über die Seitentabelle physischen Frames zugeordnet; fehlende Seiten lösen einen Page Fault aus."],
+["swap","Was ist der Unterschied zwischen Paging und klassischem Swapping?",["Swapping lagert ganze Prozesse aus, Paging einzelne Seiten","Paging ist langsamer als Swapping","Swapping nutzt RAM, Paging die Platte","Es gibt keinen Unterschied"],0,"Linux macht Paging, nennt den Bereich aber trotzdem Swap."],
+["swap","Was zählt pswpout in /proc/vmstat?",["Die freien Swap-Seiten","Die seit dem Boot in den Swap ausgelagerten Seiten","Die Anzahl der Swap-Partitionen","Die eingelesenen Seiten"],1,"pswpin zählt die eingelesenen Seiten. In unserer Messung: 2,6 Mio. Seiten raus (≈ 9,9 GiB), 1,9 Mio. rein."],
+["swap","Während starkem Paging zeigt vmstat sy = 98 % und us = 1 %. Was bedeutet das?",["Das Programm rechnet sehr viel","Die CPU arbeitet fast nur im Kernel (Page Faults, Seiten verdrängen, I/O)","Die CPU ist im Leerlauf","Die Festplatte ist defekt"],1,"sy = Kernel-Zeit, us = Benutzerprogramm. Das Programm selbst kommt kaum voran."],
+["swap","Warum braucht ram.py 2 kurzzeitig etwa 3 GiB Speicher?",["Wegen des Python-Interpreters","Weil zuerst ein 1-GiB-Zwischenstring entsteht und dann der 2-GiB-Endstring","Weil der Kernel jeden Speicher doppelt reserviert","Weil der Swap mitgezählt wird"],1,"Python rechnet von links nach rechts. Kurz existieren beide Strings: Spitze N + 1 GiB."]
+];
+
+const $=s=>document.querySelector(s);
+let filter="all";
+let order=Q.map((_,i)=>i);
+const ans={};
+try{const s=JSON.parse(localStorage.getItem("mc3")||"{}");Object.assign(ans,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("mc3",JSON.stringify(ans))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function tools(){
+  const counts={};Q.forEach(q=>counts[q[0]]=(counts[q[0]]||0)+1);
+  $("#tools").innerHTML=
+    `<button class="chip" data-f="all" aria-pressed="${filter==="all"}">Alle (${Q.length})</button>`+
+    Object.entries(T).map(([k,t])=>`<button class="chip" data-f="${k}" style="--c:${t.c}" aria-pressed="${filter===k}">${t.n} (${counts[k]})</button>`).join("")+
+    `<button class="chip" data-f="wrong" style="--c:#b91c1c" aria-pressed="${filter==="wrong"}">Nur falsche</button>`+
+    `<span class="sp"></span><button class="btn" id="mix">Mischen</button><button class="btn" id="reset">Neu starten</button>`;
+}
+function visible(){
+  return order.filter(i=>filter==="all"||Q[i][0]===filter||(filter==="wrong"&&ans[i]!==undefined&&ans[i]!==Q[i][3]));
+}
+function render(){
+  tools();
+  const v=visible();
+  if(!v.length){$("#list").innerHTML=`<div class="empty">${filter==="wrong"?"Keine falsch beantworteten Fragen – stark!":"Keine Fragen."}</div>`;score();return}
+  $("#list").innerHTML=v.map((i,pos)=>{
+    const [tp,q,opts,c,why]=Q[i];const t=T[tp];const a=ans[i];const done=a!==undefined&&a!==-1;
+    const st=a===undefined?"Nicht beantwortet":a===-1?"Übersprungen · 0":a===c?"Richtig · +1":"Falsch · −0,5";
+    const cls=a===undefined||a===-1?"":a===c?"ok":"bad";
+    return `<article class="q" style="--c:${t.c}" id="q${i}">
+      <div class="meta"><b>Frage</b><span class="n">${pos+1}</span><div class="st ${cls}">${st}</div></div>
+      <div><span class="tag">${esc(t.n)}</span><p class="qt">${esc(q)}</p>
+      ${opts.map((o,k)=>{let x="";if(done){if(k===c)x="right";else if(k===a)x="wrong"}return `<button class="opt ${x} ${a===k?"sel":""}" data-q="${i}" data-o="${k}" ${done||a===-1?"disabled":""}><span class="dot"></span><span>${esc(o)}</span></button>`}).join("")}
+      ${a===undefined?`<button class="skip" data-skip="${i}">Überspringen (0 Punkte)</button>`:""}
+      <div class="why ${done||a===-1?"on":""}"><b>Erklärung:</b> ${a===-1?"Richtig wäre: „"+esc(opts[c])+"“. ":""}${esc(why)}</div></div></article>`;
+  }).join("");
+  score();
+}
+function score(){
+  let p=0,n=0,r=0;
+  for(const [k,a] of Object.entries(ans)){if(a===-1){n++;continue}n++;if(a===Q[k][3]){p+=1;r++}else p-=.5}
+  $("#pts").textContent=p.toLocaleString("de-AT");
+  $("#sub").textContent=`von ${Q.length} Punkten · ${n} beantwortet · ${r} richtig`;
+  $("#fill").style.width=(n/Q.length*100)+"%";
+  const d=$("#done");
+  if(n===Q.length){
+    const pct=Math.round(Math.max(p,0)/Q.length*100);
+    d.className="done on";
+    d.innerHTML=`<h2>Fertig: ${p.toLocaleString("de-AT")} von ${Q.length} Punkten (${pct} %)</h2><p>${r} richtig, ${Object.values(ans).filter(a=>a===-1).length} übersprungen. ${pct>=80?"Sehr gut vorbereitet!":pct>=60?"Gut – wiederhole die falschen Fragen noch einmal.":"Schau dir die Erklärungen und die Lernunterlage nochmal an, dann neu starten."}</p><button class="btn pri" id="redo">Nur falsche wiederholen</button>`;
+  } else {d.className="done";d.innerHTML=""}
+}
+document.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o&&!o.disabled){ans[o.dataset.q]=+o.dataset.o;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const s=e.target.closest("[data-skip]");
+  if(s){ans[s.dataset.skip]=-1;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const f=e.target.closest("[data-f]");
+  if(f){filter=f.dataset.f;render();return}
+  if(e.target.id==="mix"){order=order.map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);render();return}
+  if(e.target.id==="reset"){for(const k in ans)delete ans[k];save();filter="all";order=Q.map((_,i)=>i);render();window.scrollTo(0,0);return}
+  if(e.target.id==="redo"){for(const k in ans)if(ans[k]!==Q[k][3])delete ans[k];save();filter="all";order=order.filter(i=>ans[i]===undefined);
+    if(!order.length)order=Q.map((_,i)=>i);render();window.scrollTo(0,0);return}
+});
+render();
+}
+</script>
+</body>
+</html>
