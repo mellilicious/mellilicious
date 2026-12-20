@@ -1,18 +1,25 @@
 # Prüfungsvorbereitung Programmierung 1
 
+## Die vier Hauptdateien
 | Datei | Inhalt |
 |---|---|
-| `01_Skript.pdf` | Lernskript: alle 12 Vorlesungen zusammengefasst, mit Prüfungsfallen und Checkliste |
-| `02_Fragenkatalog_Antworten.pdf` | Musterantworten zu allen Fragen aus `Java_Fragen.pdf` |
-| `03_Probepruefung_Loesung.pdf` | Musterlösung der Probeprüfung WS2023/24 (B) |
-| `04_Uebungspruefungen.pdf` | 3 neue Übungsprüfungen im selben Format (je 35 Punkte) |
-| `05_Uebungspruefungen_Loesungen.pdf` | Lösungen zu den Übungsprüfungen |
+| `01_Skript.pdf` | **Lernskript**: alle 12 Vorlesungen zusammengefasst, mit Prüfungsfallen und Checkliste |
+| `06_Pruefungen_mit_Loesungen.pdf` | **Alle Prüfungen in einer Datei**: Probeprüfung WS2023/24 + 3 Übungsprüfungen, je mit Lösung und 💡 Hintergrund-Erklärung |
+| `07_Wahr_Falsch_Fragebogen.pdf` | **Wahr/Falsch-Fragebogen**: 125 Aussagen zum Ankreuzen, Lösungen mit Erklärung am Ende |
+| `07_Wahr_Falsch_Quiz.html` | Derselbe Fragebogen **interaktiv** (Themenauswahl, Sofort-Feedback, falsche wiederholen) |
+| `08_Fragenkatalog_Lernkarten.html` | **Fragenkatalog zum Durchklicken**: 24 Lernkarten, Antwort aufdecken, Fortschritt wird gespeichert |
 
-Die `.md`-Dateien enthalten denselben Inhalt als Text.
+Die HTML-Dateien funktionieren offline in jedem Browser (Doppelklick), auch am Handy.
 
-## Lernplan bis Montag
-1. **Skript** durcharbeiten. Schwerpunkt: Kapitel 4 (Modifier), 6–9 (OOP) und 13 (Generics, final, this/super).
-2. **Probeprüfung** selbst lösen, dann mit `03` vergleichen.
-3. **Fragenkatalog**: jede Frage laut beantworten, dann `02` lesen.
-4. **Übungsprüfung 1–3** unter Prüfungsbedingungen (Papier, ohne IDE, Zeitlimit), danach mit `05` korrigieren.
-5. Fehler sammeln und die passenden Skript-Abschnitte wiederholen.
+## Weitere Dateien
+| Datei | Inhalt |
+|---|---|
+| `02_Fragenkatalog_Antworten.pdf` | Fragenkatalog als PDF |
+| `03_Probepruefung_Loesung.pdf` | nur die Probeprüfung (Kurzfassung) |
+| `04_Uebungspruefungen.pdf` / `05_..._Loesungen.pdf` | Übungsprüfungen ohne Lösungen zum Selbsttest, Lösungen getrennt |
+
+## Lernplan
+1. **Skript** durcharbeiten (Schwerpunkt Modifier, OOP, Generics).
+2. **Wahr/Falsch-Quiz** pro Thema, bis du über 90 % liegst.
+3. **Lernkarten** zum Fragenkatalog, bis alle grün sind.
+4. **Prüfungen** aus `04` auf Papier schreiben, dann mit `06` korrigieren und die Hintergrund-Kästen lesen.
